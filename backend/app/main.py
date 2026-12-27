@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import health, upload
+from app.routers import atomicity, health, upload
 
 app = FastAPI(title="SRS Requirement Analyzer")
 
@@ -16,3 +16,4 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(upload.router)
+app.include_router(atomicity.router)
