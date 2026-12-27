@@ -4,7 +4,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import atomicity, health, upload
 
+from database import engine, Base
+from models import Document, Requirement
+
 app = FastAPI(title="SRS Requirement Analyzer")
+
+Base.metadata.create_all(bind=engine)
 
 # Allow the React (Vite) development server to call this API.
 app.add_middleware(
