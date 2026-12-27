@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 
 function FileUpload({ onFileSelect }) {
@@ -16,13 +17,15 @@ function FileUpload({ onFileSelect }) {
       setError('Only TXT and DOCX files are allowed.')
       setFile(null)
       onFileSelect(null)
+      event.target.value = ''
       return
     }
 
-    if (selectedFile.size > 10 * 1024 * 1024) {
-      setError('File size must not exceed 10 MB.')
+    if (selectedFile.size > 5 * 1024 * 1024) {
+      setError('File size must not exceed 5 MB.')
       setFile(null)
       onFileSelect(null)
+      event.target.value = ''
       return
     }
 
@@ -33,7 +36,8 @@ function FileUpload({ onFileSelect }) {
 
   return (
     <div className="w-full">
-      <label className="block font-medium mb-2">
+
+      <label className="mb-2 block font-medium">
         Upload Requirements Document
       </label>
 
@@ -55,6 +59,11 @@ function FileUpload({ onFileSelect }) {
           {error}
         </p>
       )}
+
+      <p className="mt-2 text-xs text-gray-500">
+        Supported formats: TXT, DOCX. Maximum size: 5 MB.
+      </p>
+
     </div>
   )
 }
