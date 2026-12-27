@@ -17,3 +17,7 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(upload.router)
 app.include_router(atomicity.router)
+
+from app.routers import ambiguity
+
+app.include_router(ambiguity.router)
