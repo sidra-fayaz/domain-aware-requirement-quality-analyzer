@@ -8,6 +8,7 @@ function UploadPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [uploadResult, setUploadResult] = useState(null)
+  const [analysisResult, setAnalysisResult] = useState(null)
 
   const handleUpload = async () => {
     if (!selectedFile) {
@@ -18,12 +19,14 @@ function UploadPage() {
     setLoading(true)
     setError('')
     setUploadResult(null)
+    setAnalysisResult(null)
 
     try {
+      // Step 1: Upload document
       const formData = new FormData()
       formData.append('file', selectedFile)
 
-      const response = await fetch(
+      const uploadResponse = await fetch(
         'http://127.0.0.1:8000/api/upload',
         {
           method: 'POST',
@@ -31,13 +34,41 @@ function UploadPage() {
         }
       )
 
-      const data = await response.json()
+      const uploadData = await uploadResponse.json()
 
-      if (!response.ok) {
-        throw new Error(data.detail || 'Upload failed.')
+      if (!uploadResponse.ok) {
+        throw new Error(uploadData.detail || 'Upload failed.')
       }
 
-      setUploadResult(data)
+      setUploadResult(uploadData)
+
+      // Step 2: Send extracted requirements for analysis
+      const requirements = uploadData.requirements.map((item) => ({
+        db_id: item.db_id,
+        requirement_id: item.requirement_id,
+        text: item.text,
+      }))
+
+      const analysisResponse = await fetch(
+        'http://127.0.0.1:8000/api/analyze/all',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requirements),
+        }
+      )
+
+      const analysisData = await analysisResponse.json()
+
+      if (!analysisResponse.ok) {
+        throw new Error(
+          analysisData.detail || 'Analysis failed.'
+        )
+      }
+
+      setAnalysisResult(analysisData)
 
     } catch (err) {
       setError(err.message || 'Unable to connect to the backend.')
@@ -69,11 +100,14 @@ function UploadPage() {
         </div>
 
         <div className="mt-8">
-          <FileUpload onFileSelect={(file) => {
-            setSelectedFile(file)
-            setError('')
-            setUploadResult(null)
-          }} />
+          <FileUpload
+            onFileSelect={(file) => {
+              setSelectedFile(file)
+              setError('')
+              setUploadResult(null)
+              setAnalysisResult(null)
+            }}
+          />
         </div>
 
         <div className="mt-6">
@@ -95,12 +129,12 @@ function UploadPage() {
           disabled={!selectedFile || loading}
           className="mt-8 w-full rounded-lg bg-blue-700 px-4 py-3 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {loading ? 'Uploading...' : 'Upload Document'}
+          {loading ? 'Analyzing...' : 'Upload & Analyze'}
         </button>
 
         {loading && (
           <p className="mt-4 text-center text-blue-700">
-            Uploading and processing your document...
+            Uploading document and analyzing requirements...
           </p>
         )}
 
@@ -145,6 +179,43 @@ function UploadPage() {
                 </div>
               ))}
             </div>
+
+          </div>
+        )}
+
+        {analysisResult !== null && (
+          <div className="mt-8 rounded-lg border border-blue-200 bg-white p-5">
+
+            <h2 className="text-lg font-semibold text-gray-900">
+              Analysis Results
+            </h2>
+
+            {analysisResult.length === 0 ? (
+              <p className="mt-3 text-green-700">
+                No atomicity or ambiguity issues detected.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-4">
+                {analysisResult.map((finding, index) => (
+                  <div
+                    key={index}
+                    className="rounded-lg border border-gray-200 p-4"
+                  >
+                    <p className="font-semibold text-gray-800">
+                      {finding.requirement_id}
+                    </p>
+
+                    <p className="mt-1 text-sm font-medium text-red-700">
+                      Issue: {finding.issue_type}
+                    </p>
+
+                    <p className="mt-2 text-sm text-gray-700">
+                      {finding.explanation}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
 
           </div>
         )}
