@@ -1,3 +1,4 @@
+
 """Identifies individual requirements from extracted document text."""
 
 import re
@@ -13,12 +14,18 @@ REQUIREMENT_KEYWORD_PATTERN = re.compile(
     re.IGNORECASE
 )
 
+# Split sentences at sentence-ending punctuation followed by a new sentence.
+SENTENCE_SPLIT_PATTERN = re.compile(
+    r"(?<=[.!?])\s+(?=[A-Z0-9])"
+)
+
 
 def identify_requirements(blocks: list[dict]) -> list[dict]:
     """
-    Identify individual requirements without splitting their sentences
-    or separating multiple actions within a requirement.
+    Identify individual requirements from extracted document blocks.
+    Each requirement sentence is kept as a separate requirement.
     """
+
     requirements = []
 
     for block in blocks:
@@ -33,14 +40,23 @@ def identify_requirements(blocks: list[dict]) -> list[dict]:
         if len(cells) >= 2 and REQUIREMENT_ID_PATTERN.match(cells[0]):
             text = cells[1]
 
-        # Keep requirement statements, not ordinary document text.
-        if (
-            REQUIREMENT_ID_PATTERN.match(text)
-            or REQUIREMENT_KEYWORD_PATTERN.search(text)
-        ):
-            requirements.append({
-                "requirement_id": f"REQ-{len(requirements) + 1:03d}",
-                "text": text
-            })
+        # Split paragraphs containing multiple requirement sentences.
+        sentences = SENTENCE_SPLIT_PATTERN.split(text)
+
+        for sentence in sentences:
+            sentence = " ".join(sentence.split())
+
+            if not sentence:
+                continue
+
+            # Keep requirement statements, not ordinary document text.
+            if (
+                REQUIREMENT_ID_PATTERN.match(sentence)
+                or REQUIREMENT_KEYWORD_PATTERN.search(sentence)
+            ):
+                requirements.append({
+                    "requirement_id": f"REQ-{len(requirements) + 1:03d}",
+                    "text": sentence
+                })
 
     return requirements
