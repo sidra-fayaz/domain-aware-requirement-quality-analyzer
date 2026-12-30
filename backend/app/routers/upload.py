@@ -56,13 +56,17 @@ def upload_document(file: UploadFile):
 
         db.add(document)
         db.flush()
-
+        
         for position, item in enumerate(requirements, start=1):
-            db.add(Requirement(
+            requirement = Requirement(
                 document_id=document.id,
                 text=item["text"],
                 position=position
-            ))
+            )
+            db.add(requirement)
+            db.flush()
+
+            item["db_id"] = requirement.id
 
         document_id = document.id
 

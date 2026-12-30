@@ -26,3 +26,16 @@ class Requirement(Base):
     position: Mapped[int] = mapped_column()
 
     document: Mapped["Document"] = relationship(back_populates="requirements")
+
+
+class Finding(Base):
+    __tablename__ = "findings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    requirement_id: Mapped[int] = mapped_column(
+        ForeignKey("requirements.id")
+    )
+    issue_type: Mapped[str] = mapped_column(String)
+    category: Mapped[str | None] = mapped_column(String, nullable=True)
+    matched_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    explanation: Mapped[str] = mapped_column(Text)
