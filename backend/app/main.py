@@ -2,10 +2,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import atomicity, health, upload
+from app.routers import atomicity, health, upload, analysis
 
 from database import engine, Base
-from models import Document, Requirement
+from models import Document, Requirement, Finding
+
 
 app = FastAPI(title="SRS Requirement Analyzer")
 
@@ -26,3 +27,5 @@ app.include_router(atomicity.router)
 from app.routers import ambiguity
 
 app.include_router(ambiguity.router)
+
+app.include_router(analysis.router)
